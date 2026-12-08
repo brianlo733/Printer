@@ -93,6 +93,8 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
+      width: 100%;
+      text-align: left;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -113,6 +115,8 @@
     .info {
       display: flex;
       flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
       gap: 4px;
       min-width: 0;
     }
@@ -130,7 +134,7 @@
     .tags {
       display: flex;
       flex-direction: column;
-      align-items: flex-end;
+      align-items: flex-start;
       gap: 6px;
       flex-shrink: 0;
     }
@@ -157,6 +161,11 @@
     .badge.pc {
       background: var(--pc-bg);
       color: var(--pc-text);
+    }
+    .badge.device,
+    .badge.pc {
+      min-width: 122px;
+      text-align: center;
     }
   </style>
 </head>
