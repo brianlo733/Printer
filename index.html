@@ -14,6 +14,10 @@
       --bw-text: #334155;
       --color-bg: #dbeafe;
       --color-text: #1d4ed8;
+      --dev-bg: #dcfce7;
+      --dev-text: #166534;
+      --pc-bg: #fef3c7;
+      --pc-text: #92400e;
       --hover: #f8fafc;
       --border: #e2e8f0;
     }
@@ -29,7 +33,7 @@
     }
 
     header {
-      margin-bottom: 20px;
+      margin-bottom: 16px;
       text-align: center;
     }
     h1 {
@@ -39,6 +43,18 @@
     p.hint {
       font-size: 0.85rem;
       color: var(--sub);
+    }
+
+    .notice {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid #f59e0b;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: var(--text);
+      margin-bottom: 16px;
     }
 
     .search-box {
@@ -76,6 +92,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -84,6 +101,7 @@
       color: var(--text);
       transition: transform 0.1s, box-shadow 0.15s;
       box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+      cursor: pointer;
     }
     .printer-btn:hover, .printer-btn:active {
       background: var(--hover);
@@ -96,19 +114,29 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
+      min-width: 0;
     }
     .name {
       font-weight: 600;
       font-size: 1rem;
     }
     .ip {
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       color: var(--sub);
       font-family: monospace;
+      word-break: break-all;
+    }
+
+    .tags {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     .badge {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
       padding: 4px 10px;
       border-radius: 20px;
@@ -122,63 +150,59 @@
       background: var(--color-bg);
       color: var(--color-text);
     }
+    .badge.device {
+      background: var(--dev-bg);
+      color: var(--dev-text);
+    }
+    .badge.pc {
+      background: var(--pc-bg);
+      color: var(--pc-text);
+    }
   </style>
 </head>
 <body>
 
   <header>
-    <h1>🖨️ Printer </h1>
-    <p class="hint">連接相應內聯網後，點擊直接開啟列印頁面</p>
+    <h1>🖨️ Printer 快速跳轉</h1>
+    <p class="hint">連接相應內聯網後查看裝置支援情況與連結</p>
   </header>
 
-  <input type="text" id="searchInput" class="search-box" placeholder="搜尋樓層 (1-18 / 5f / 5/f / 五樓)、彩色 或 IP...">
+  <div class="notice">
+    <strong>📱 可用自己裝置</strong>：連接內聯網後可直接開頁；<strong>💻 需學校電腦</strong>：新彩色機（如 C3570）不支援直接連頁，需於學校電腦輸入 <strong>Billing ID / Passcode</strong> 送印，再到機旁終端機登入付款。
+  </div>
+
+  <input type="text" id="searchInput" class="search-box" placeholder="搜尋樓層 (1-18 / 5f / 5/f / 五樓)、彩色、自己裝置 或 電腦...">
 
   <div id="app"></div>
 
   <script>
     // ==========================================
-    // 👇 日後新增 Printer，直接喺度跟格式加落去就得！
-    // 格式: ["顯示名稱", "IP地址"]
+    // 👇 新增 Printer 格式: ["顯示名稱", "IP地址", "device" | "pc"]
+    // "device" = 可用自己裝置開頁
+    // "pc"     = 需經學校電腦送印 + 終端機付款
     // ==========================================
-    const printers = [  
-				 ["14/F_FX_4570_PCL_BW (黑白)", "10.20.28.243"],
-				 ["10/F_FX_4570_PCL_BW (黑白)", "10.20.28.242"],					
-      ["6/F_FX_4570_PCL_BW3 (黑白)", "10.20.28.241"],
-      ["6/F_FX_4570_PCL_BW2 (黑白)", "10.20.28.232"],
-      ["6/F_FX_4570_PCL_BW1 (黑白)", "10.20.28.237"],
-      ["5/F_FX_C3570_PCL (彩色)", "10.20.28.235"],
-      ["5/F_FX_4570_PCL_BW2 (黑白)", "10.20.28.234"],
-      ["5/F_FX_4570_PCL_BW1 (黑白)", "10.20.28.236"],
-      ["4/F_FX_C3570_PCL (彩色)", "10.20.28.233"],
-      ["4/F_FX_4570_PCL_BW1 (黑白)", "10.20.28.240"],
-      ["4/F_FX_4570_BW2 (黑白)", "10.20.28.231"]
+    const printers = [
+      ["14/F_FX_4570_PCL_BW (黑白)", "10.20.28.243", "device"],
+      ["10/F_FX_4570_PCL_BW (黑白)", "10.20.28.242", "device"],
+      ["6/F_FX_4570_PCL_BW3 (黑白)", "10.20.28.241", "device"],
+      ["6/F_FX_4570_PCL_BW2 (黑白)", "10.20.28.232", "pc"],
+      ["6/F_FX_4570_PCL_BW1 (黑白)", "10.20.28.237", "pc"],
+      ["5/F_FX_C3570_PCL (彩色)", "10.20.28.235", "pc"],
+      ["5/F_FX_4570_PCL_BW2 (黑白)", "10.20.28.234", "device"],
+      ["5/F_FX_4570_PCL_BW1 (黑白)", "10.20.28.236", "pc"],
+      ["4/F_FX_C3570_PCL (彩色)", "10.20.28.233", "pc"],
+      ["4/F_FX_4570_PCL_BW1 (黑白)", "10.20.28.240", "device"],
+      ["4/F_FX_4570_BW2 (黑白)", "10.20.28.231", "device"]
     ];
 
-    // 1 至 18 樓中文對照表
     const cnFloors = {
-      "1": "一樓",
-      "2": "二樓",
-      "3": "三樓",
-      "4": "四樓",
-      "5": "五樓",
-      "6": "六樓",
-      "7": "七樓",
-      "8": "八樓",
-      "9": "九樓",
-      "10": "十樓",
-      "11": "十一樓",
-      "12": "十二樓",
-      "13": "十三樓",
-      "14": "十四樓",
-      "15": "十五樓",
-      "16": "十六樓",
-      "17": "十七樓",
-      "18": "十八樓"
+      "1": "一樓", "2": "二樓", "3": "三樓", "4": "四樓",
+      "5": "五樓", "6": "六樓", "7": "七樓", "8": "八樓",
+      "9": "九樓", "10": "十樓", "11": "十一樓", "12": "十二樓",
+      "13": "十三樓", "14": "十四樓", "15": "十五樓", "16": "十六樓",
+      "17": "十七樓", "18": "十八樓"
     };
 
-    // ==========================================
-    // 以下為自動生成與搜尋邏輯
-    // ==========================================
     const app = document.getElementById('app');
     const searchInput = document.getElementById('searchInput');
 
@@ -197,23 +221,17 @@
     function normalizeFloorQuery(rawKeyword) {
       const k = rawKeyword.trim().toLowerCase();
       if (!k) return '';
-
-      if (/^\d+$/.test(k)) {
-        return `${k}/f`;
-      }
-
+      if (/^\d+$/.test(k)) return `${k}/f`;
       const fMatch = k.match(/^(\d+)f$/);
-      if (fMatch) {
-        return `${fMatch[1]}/f`;
-      }
-
+      if (fMatch) return `${fMatch[1]}/f`;
       for (const [num, cnName] of Object.entries(cnFloors)) {
-        if (k === cnName) {
-          return `${num}/f`;
-        }
+        if (k === cnName) return `${num}/f`;
       }
-
       return k;
+    }
+
+    function getModeLabel(mode) {
+      return mode === 'pc' ? '需學校電腦' : '可用自己裝置';
     }
 
     function render(filterText = '') {
@@ -221,26 +239,28 @@
       const rawKeyword = filterText.toLowerCase().trim();
       const normalizedFloor = normalizeFloorQuery(rawKeyword);
 
-      const filtered = printers.filter(([name, ip]) => {
+      const filtered = printers.filter(([name, ip, mode = 'device']) => {
         if (!rawKeyword) return true;
         const lowerName = name.toLowerCase();
         const floorCode = getFloorCode(name).toLowerCase();
         const cnFloor = cnFloors[floorCode.replace('/f', '')] || '';
+        const modeText = `${mode} ${getModeLabel(mode)}`.toLowerCase();
 
         return (
           lowerName.includes(rawKeyword) ||
           lowerName.includes(normalizedFloor) ||
           floorCode.includes(normalizedFloor) ||
           cnFloor.includes(rawKeyword) ||
-          ip.includes(rawKeyword)
+          ip.includes(rawKeyword) ||
+          modeText.includes(rawKeyword)
         );
       });
 
       const groups = {};
-      filtered.forEach(([name, ip]) => {
+      filtered.forEach(([name, ip, mode = 'device']) => {
         const floor = getFloorCode(name);
         if (!groups[floor]) groups[floor] = [];
-        groups[floor].push({ name, ip });
+        groups[floor].push({ name, ip, mode });
       });
 
       const sortedFloors = Object.keys(groups).sort((a, b) => {
@@ -266,24 +286,43 @@
 
         groups[floor].forEach(p => {
           const isColor = p.name.includes('彩色');
+          const isPcOnly = p.mode === 'pc';
           const cleanName = p.name.replace(/\(黑白\)|\(彩色\)/g, '').trim();
 
-          const a = document.createElement('a');
-          a.className = 'printer-btn';
-          a.href = `http://${p.ip}`;
-          a.target = '_blank';
-          a.rel = 'noopener noreferrer';
+          const el = document.createElement(isPcOnly ? 'button' : 'a');
+          el.className = 'printer-btn';
 
-          a.innerHTML = `
+          if (isPcOnly) {
+            el.type = 'button';
+            el.addEventListener('click', () => {
+              alert(
+                `${cleanName}（IP: ${p.ip}）\n\n` +
+                `此機不支援直接經手機／瀏覽器連線送印。\n` +
+                `1. 請於學校電腦列印並輸入 Billing ID 及 Passcode。\n` +
+                `2. 前往機旁終端機以同一帳號登入並付款放行。`
+              );
+            });
+          } else {
+            el.href = `http://${p.ip}`;
+            el.target = '_blank';
+            el.rel = 'noopener noreferrer';
+          }
+
+          el.innerHTML = `
             <div class="info">
               <span class="name">${cleanName}</span>
-              <span class="ip">http://${p.ip}</span>
+              <span class="ip">${isPcOnly ? `需經電腦送印 · ${p.ip}` : `http://${p.ip}`}</span>
             </div>
-            <span class="badge ${isColor ? 'color' : 'bw'}">
-              ${isColor ? '🎨 彩色' : '⬛ 黑白'}
-            </span>
+            <div class="tags">
+              <span class="badge ${isColor ? 'color' : 'bw'}">
+                ${isColor ? '🎨 彩色' : '⬛ 黑白'}
+              </span>
+              <span class="badge ${isPcOnly ? 'pc' : 'device'}">
+                ${isPcOnly ? '💻 需學校電腦' : '📱 可用自己裝置'}
+              </span>
+            </div>
           `;
-          listDiv.appendChild(a);
+          listDiv.appendChild(el);
         });
 
         groupDiv.appendChild(listDiv);
